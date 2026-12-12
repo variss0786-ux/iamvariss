@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Variss 90-Day Pro App</title>
+<style>
+  :root {
+    --bg: #fdfbf7;
+    --card: #ffffff;
+    --indigo: #1e1b4b;
+    --royal: #312e81;
+    --gold: #d97706;
+    --gold-light: #fef3c7;
+    --emerald: #047857;
+    --emerald-light: #d1fae5;
+    --crimson: #b91c1c;
+    --crimson-light: #fee2e2;
+    --purple: #6d28d9;
+    --purple-light: #ede9fe;
+    --text: #111827;
+    --muted: #4b5563;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 30px;
+    user-select: none;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--indigo), var(--royal));
+    color: #fff;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(30,27,75,0.25);
+  }
+  .header h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+  .back-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .container { padding: 16px; max-width: 520px; margin: 0 auto; }
+  .screen { display: none; animation: fadeIn 0.2s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Hero Card */
+  .hero-card {
+    background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 60%, #4338ca 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(49,46,129,0.28);
+    border: 2px solid #fbbf24;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .day-badge {
+    background: #fbbf24;
+    color: #1e1b4b;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .lock-badge {
+    background: rgba(255,255,255,0.16);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .hero-count { font-size: 36px; font-weight: 900; color: #fde68a; line-height: 1.1; margin: 6px 0; }
+  .hero-sub { font-size: 15px; font-weight: 700; color: #e0e7ff; }
+  .progress-wrap { background: rgba(255,255,255,0.2); height: 12px; border-radius: 999px; margin-top: 14px; overflow: hidden; }
+  .progress-bar { background: linear-gradient(90deg, #fbbf24, #34d399); height: 100%; border-radius: 999px; transition: width 0.4s; }
+
+  /* Alert Cards */
+  .alert-card {
+    background: var(--crimson-light);
+    border: 2.5px solid var(--crimson);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .alert-title { color: var(--crimson); font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+  .alert-desc { color: #7f1d1d; font-size: 15px; font-weight: 700; line-height: 1.45; margin-bottom: 12px; }
+  .btn-alert {
+    background: var(--crimson);
+    color: #fff;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  /* Main Menu Cards */
+  .menu-grid { display: grid; gap: 14px; margin-bottom: 16px; }
+  .menu-card {
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    border: 2px solid transparent;
+    transition: transform 0.15s;
+  }
+  .menu-card:active { transform: scale(0.98); }
+  .card-skin { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b; }
+  .card-study { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #10b981; }
+  .card-backup { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #8b5cf6; }
+  .icon-box {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+    color: #fff;
+    font-weight: 900;
+  }
+  .bg-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
+  .bg-emerald { background: linear-gradient(135deg, #10b981, #047857); }
+  .bg-purple { background: linear-gradient(135deg, #8b5cf6, #5b21b6); }
+  .card-info h2 { font-size: 20px; font-weight: 900; color: var(--indigo); margin-bottom: 4px; }
+  .card-info p { font-size: 14px; font-weight: 700; color: var(--muted); }
+
+  /* Streak & Stats Strip */
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-box {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 900; color: var(--indigo); }
+  .stat-lbl { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+
+  /* Skin Care Special Day Card */
+  .special-day-card {
+    background: linear-gradient(135deg, #fffbeb, #fde68a);
+    border: 3px solid #d97706;
+    border-radius: 20px;
+    padding: 22px;
+    text-align: center;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 20px rgba(217,119,6,0.18);
+  }
+  .special-day-card h2 { font-size: 28px; font-weight: 900; color: #78350f; margin: 8px 0; }
+  .phase-pill {
+    display: inline-block;
+    background: #78350f;
+    color: #fef3c7;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  /* Time Choice Buttons */
+  .time-choice-grid { display: grid; gap: 16px; }
+  .time-btn {
+    border-radius: 20px;
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border: 3px solid;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+  }
+  .btn-morning { background: linear-gradient(135deg, #fef9c3, #fde047); border-color: #ca8a04; color: #713f12; }
+  .btn-evening { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); border-color: #4338ca; color: #1e1b4b; }
+  .time-btn-left { display: flex; align-items: center; gap: 14px; }
+  .time-btn-icon { font-size: 36px; }
+  .time-btn h3 { font-size: 22px; font-weight: 900; }
+  .time-btn p { font-size: 14px; font-weight: 800; opacity: 0.85; margin-top: 3px; }
+
+  /* Video Check Card */
+  .video-check-banner {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 2.5px solid #dc2626;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .video-check-banner.checked {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border-color: #059669;
+  }
+  .vc-title { font-size: 17px; font-weight: 900; color: #991b1b; }
+  .video-check-banner.checked .vc-title { color: #065f46; }
+  .vc-sub { font-size: 13px; font-weight: 700; color: #374151; margin-top: 3px; }
+  .vc-btn {
+    background: #dc2626;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .video-check-banner.checked .vc-btn { background: #059669; }
+
+  /* Routine Steps */
+  .section-banner {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 900;
+    margin: 16px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .banner-sun { background: #fef3c7; color: #92400e; border-left: 6px solid #d97706; }
+  .banner-eve { background: #d1fae5; color: #065f46; border-left: 6px solid #059669; }
+  .banner-night { background: #e0e7ff; color: #1e1b4b; border-left: 6px solid #4338ca; }
+
+  .step-card {
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+  }
+  .step-card.done { background: #f0fdf4; border-color: #22c55e; }
+  .checkbox {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 2.5px solid #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: #fff;
+  }
+  .step-card.done .checkbox { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .step-text { font-size: 17px; font-weight: 800; color: #111827; line-height: 1.5; }
+  .step-note { font-size: 15px; font-weight: 700; color: #374151; margin-top: 5px; line-height: 1.45; }
+  .gap-badge {
+    display: inline-block;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1.5px solid #10b981;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 900;
+    margin: 2px 0 12px 18px;
+  }
+
+  /* Study Plan */
+  .study-day-card {
+    background: #fff;
+    border: 2px solid #d1d5db;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .study-day-card.today-study { border-color: #059669; background: #ecfdf5; }
+  .study-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .study-head h3 { font-size: 18px; font-weight: 900; color: var(--indigo); }
+  .btn-sm {
+    background: var(--indigo);
+    color: #fff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .study-content { font-size: 16px; font-weight: 700; color: #1f2937; white-space: pre-wrap; line-height: 1.5; }
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #4338ca;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+
+  /* Camera & Comparison */
+  .cam-box {
+    background: #000;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 3/4;
+    margin-bottom: 14px;
+    border: 3px solid #fbbf24;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .scan-ring {
+    position: absolute;
+    inset: 14%;
+    border: 3px dashed #34d399;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .rec-timer {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(220,38,38,0.9);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 15px;
+    display: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e1b4b, #4338ca);
+    color: #fff;
+    border: none;
+    padding: 15px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 900;
+    width: 100%;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #fff;
+    border: none;
+    padding: 15px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 900;
+    width: 100%;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .compare-item { background: #fff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 8px; text-align: center; }
+  .compare-item img { width: 100%; border-radius: 10px; aspect-ratio: 3/4; object-fit: cover; }
+  .compare-item p { font-size: 14px; font-weight: 900; margin-top: 6px; color: var(--indigo); }
+  .reset-link {
+    display: block;
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 20px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button class="back-btn" id="topBackBtn" style="visibility:hidden;" onclick="goBack()">⬅️ Back</button>
+  <h1 id="headerTitle">Variss Pro App</h1>
+  <div style="width:65px;"></div>
+</div>
+
+<div class="container">
+
+  <!-- SCREEN 1: HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="day-badge" id="homeDayBadge">📅 Sunday</span>
+        <span class="lock-badge">🔒 24-Hr Calendar Lock</span>
+      </div>
+      <div class="hero-count" id="homeDayCount">Day 1 / 90</div>
+      <div class="hero-sub" id="homePhaseText">⭐ Phase 1: त्वचा को सुरक्षित आदत डालना</div>
+      <div class="progress-wrap"><div class="progress-bar" id="homeProgressBar" style="width:2%;"></div></div>
+    </div>
+
+    <!-- 10-Day Advance Order Alerts -->
+    <div id="tonerAlertBox" class="alert-card" style="display:none;">
+      <div class="alert-title">🛒 Order Alert (10 Days Advance): Toner</div>
+      <div class="alert-desc">Day 31 से आपकी सुबह के रूटीन में <b>Minimalist PHA 3% Toner</b> जुड़ेगा। इसे अभी ऑर्डर करें—जब तक आप इसे जोड़ेंगे नहीं, यह अलर्ट नहीं हटेगा।</div>
+      <button class="btn-alert" onclick="activateItem('toner')">✅ मैंने मंगवा लिया / रूटीन में जोड़ें</button>
+    </div>
+
+    <div id="retinolAlertBox" class="alert-card" style="display:none;">
+      <div class="alert-title">🛒 Order Alert (10 Days Advance): Retinol</div>
+      <div class="alert-desc">Day 61 से रात के रूटीन में <b>Minimalist 0.3% Retinol Serum</b> जुड़ेगा। इसे अभी ऑर्डर करें—यह अलर्ट जोड़ने तक स्क्रीन पर रहेगा।</div>
+      <button class="btn-alert" onclick="activateItem('retinol')">✅ मैंने मंगवा लिया / रूटीन में जोड़ें</button>
+    </div>
+
+    <div id="day80AlertBox" class="alert-card" style="display:none; background:#eff6ff; border-color:#2563eb;">
+      <div class="alert-title" style="color:#1d4ed8;">🔔 Day 80+ Update Notice</div>
+      <div class="alert-desc" style="color:#1e3a8a;">आपके 90 दिन पूरे होने वाले हैं! आगे के 30-30 दिनों के मेंटेनेंस प्लान के लिए तैयार रहें।</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="streakDisplay">🔥 0 Days</div>
+        <div class="stat-lbl">Daily Routine Streak</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="todayTaskDisplay">0 / 0</div>
+        <div class="stat-lbl">आज के पूरे किए गए स्टेप्स</div>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card card-skin" onclick="navigateTo('screen-skincare-day')">
+        <div class="icon-box bg-gold">✨</div>
+        <div class="card-info">
+          <h2>Skin Care</h2>
+          <p id="homeSkinSub">आज का स्पेशल रूटीन खोलें (Morning & Evening)</p>
+        </div>
+      </div>
+
+      <div class="menu-card card-study" onclick="navigateTo('screen-study')">
+        <div class="icon-box bg-emerald">📚</div>
+        <div class="card-info">
+          <h2>Study Plan</h2>
+          <p>Day-Wise स्टडी प्लान देखें और अपडेट करें</p>
+        </div>
+      </div>
+
+      <div class="menu-card card-backup" onclick="navigateTo('screen-backup')">
+        <div class="icon-box bg-purple">💾</div>
+        <div class="card-info">
+          <h2>Export / Restore Backup</h2>
+          <p>अपना सारा डेटा, स्ट्रीक और नोट्स सुरक्षित सेव करें</p>
+        </div>
+      </div>
+    </div>
+
+    <span class="reset-link" onclick="resetSkinStartToday()">Set Today as Day 1 (यदि गिनती रीसेट करनी हो)</span>
+  </div>
+
+  <!-- SCREEN 2: SKIN CARE SPECIAL DAY SELECTION -->
+  <div id="screen-skincare-day" class="screen">
+    <div class="special-day-card">
+      <div style="font-size:18px; font-weight:900; color:#92400e;" id="bigFractionTop">1 / 90</div>
+      <h2 id="specialDayName">⭐ Sunday — Day 1</h2>
+      <span class="phase-pill" id="specialPhasePill">Phase 1 (Day 1–14)</span>
+    </div>
+
+    <!-- Every 10th Day Video Check -->
+    <div id="videoCheckCard" class="video-check-banner" onclick="openVideoCheck()">
+      <div>
+        <div class="vc-title" id="vcTitle">🎥 Improvement Check Pls</div>
+        <div class="vc-sub" id="vcSub">हर 10वें दिन लाइव कैमरा वीडियो से सुधार जाँचें</div>
+      </div>
+      <div class="vc-btn" id="vcActionBtn">Check Now</div>
+    </div>
+
+    <div class="time-choice-grid">
+      <div class="time-btn btn-morning" onclick="openRoutine('morning')">
+        <div class="time-btn-left">
+          <div class="time-btn-icon">☀️</div>
+          <div>
+            <h3>Morning</h3>
+            <p>सुबह का पूरा स्किनकेयर रूटीन (~08:00 AM)</p>
+          </div>
+        </div>
+        <div style="font-size:24px; font-weight:900;">➡️</div>
+      </div>
+
+      <div class="time-btn btn-evening" onclick="openRoutine('evening')">
+        <div class="time-btn-left">
+          <div class="time-btn-icon">🌙</div>
+          <div>
+            <h3>Evening</h3>
+            <p>शाम और रात का पूरा रूटीन (~06:00 PM & 09:45 PM)</p>
+          </div>
+        </div>
+        <div style="font-size:24px; font-weight:900;">➡️</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: SINGLE ROUTINE VIEW -->
+  <div id="screen-routine" class="screen">
+    <div id="routineContainer"></div>
+  </div>
+
+  <!-- SCREEN 4: STUDY PLAN (INDEPENDENT) -->
+  <div id="screen-study" class="screen">
+    <div class="hero-card" style="background:linear-gradient(135deg,#064e3b,#047857); border-color:#6ee7b7;">
+      <div class="hero-top">
+        <span class="day-badge" style="background:#6ee7b7; color:#064e3b;" id="studyTodayBadge">📅 Sunday</span>
+        <span class="lock-badge">Independent Plan</span>
+      </div>
+      <div class="hero-count" style="color:#fff; font-size:28px;" id="studyDayCounter">Study Day 1</div>
+      <div class="hero-sub">यह स्किनकेयर से अलग है—आप इसे कभी भी एडिट या रीसेट कर सकते हैं।</div>
+      <button class="btn-sm" style="margin-top:12px; background:#fff; color:#064e3b;" onclick="resetStudyStartToday()">🚀 Start / Reset Study Day 1 Today</button>
+    </div>
+    <div id="studyListContainer"></div>
+  </div>
+
+  <!-- SCREEN 5: LIVE VIDEO IMPROVEMENT CHECK -->
+  <div id="screen-video" class="screen">
+    <div class="special-day-card" style="padding:16px;">
+      <h2 style="font-size:22px;" id="camHeaderTitle">🎥 Live Face Improvement Check</h2>
+      <p style="font-size:14px; font-weight:800; color:#78350f; margin-top:4px;">बिना एडिटिंग के सीधे लाइव फ्रंट कैमरे से 5 सेकंड का वीडियो रिकॉर्ड करें।</p>
+    </div>
+
+    <div id="cameraSection">
+      <div class="cam-box">
+        <video id="liveVideo" autoplay playsinline muted></video>
+        <div class="scan-ring"></div>
+        <div class="rec-timer" id="recTimer">🔴 Recording: 5s</div>
+      </div>
+      <button class="btn-primary" id="startCamBtn" onclick="startCamera()">📷 लाइव कैमरा चालू करें (Start Live Camera)</button>
+      <button class="btn-success" id="recordBtn" style="display:none;" onclick="record5SecVideo()">⏺️ 5 सेकंड का लाइव वीडियो रिकॉर्ड करें</button>
+    </div>
+
+    <div id="comparisonSection" style="display:none;">
+      <div class="section-banner banner-sun">📊 सुधार तुलना (Side-by-Side Comparison)</div>
+      <div id="comparisonResults"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: BACKUP & RESTORE -->
+  <div id="screen-backup" class="screen">
+    <div class="special-day-card" style="background:#f5f3ff; border-color:#7c3aed;">
+      <h2 style="color:#4c1d95; font-size:24px;">💾 Data Backup & Restore</h2>
+      <p style="font-size:15px; font-weight:700; color:#5b21b6; margin-top:6px;">अपने 90-दिनों के प्रोग्रेस, स्ट्रीक, वीडियो चेक और स्टडी प्लान को सुरक्षित फ़ाइल में डाउनलोड करें।</p>
+    </div>
+    <button class="btn-primary" onclick="exportBackup()">⬇️ Export Backup File (.json डाउनलोड करें)</button>
+    <div style="background:#fff; border:2px solid #cbd5e1; border-radius:16px; padding:16px; margin-top:14px;">
+      <div style="font-size:16px; font-weight:900; margin-bottom:8px;">⬆️ पुराना बैकअप वापस लोड करें (Restore):</div>
+      <input type="file" id="restoreFileInput" accept=".json" onchange="importBackup(event)" style="font-size:15px; font-weight:700;">
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  let navStack = ["screen-home"];
+  let mediaStream = null;
+
+  // Local YYYY-MM-DD helper (24-Hour Calendar Lock)
+  function getLocalDateStr(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseLocalDate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function getSkinDayNumber() {
+    const todayStr = getLocalDateStr();
+    let startStr = localStorage.getItem('variss_skin_start_v4');
+    if (!startStr) {
+      startStr = todayStr;
+      localStorage.setItem('variss_skin_start_v4', startStr);
+    }
+    const diffMs = parseLocalDate(todayStr) - parseLocalDate(startStr);
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
+    return Math.max(1, Math.min(90, diffDays));
+  }
+
+  function resetSkinStartToday() {
+    if (confirm("क्या आप आज के दिन को Day 1 सेट करना चाहते हैं?")) {
+      localStorage.setItem('variss_skin_start_v4', getLocalDateStr());
+      renderAll();
+    }
+  }
+
+  function getStudyDayNumber() {
+    const todayStr = getLocalDateStr();
+    let startStr = localStorage.getItem('variss_study_start_v4');
+    if (!startStr) {
+      startStr = todayStr;
+      localStorage.setItem('variss_study_start_v4', startStr);
+    }
+    const diffMs = parseLocalDate(todayStr) - parseLocalDate(startStr);
+    return Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1);
+  }
+
+  function resetStudyStartToday() {
+    if (confirm("क्या आप आज से Study Plan का Day 1 शुरू करना चाहते हैं?")) {
+      localStorage.setItem('variss_study_start_v4', getLocalDateStr());
+      renderStudy();
+    }
+  }
+
+  // Navigation with Real Android Swipe-Back History Trap
+  function navigateTo(screenId, pushHist = true) {
+    stopCamera();
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+
+    if (pushHist) {
+      navStack.push(screenId);
+      history.pushState({ screen: screenId }, "", "#" + screenId);
+    }
+    updateHeader();
+  }
+
+  function goBack() {
+    if (navStack.length > 1) {
+      history.back();
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    stopCamera();
+    if (navStack.length > 1) {
+      navStack.pop();
+      const prev = navStack[navStack.length - 1];
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(prev).classList.add('active');
+      window.scrollTo(0, 0);
+      updateHeader();
+      // Keep trap active so Android swipe-back never exits abruptly from sub-screens
+      if (navStack.length > 1) {
+        history.pushState({ screen: prev }, "", "#" + prev);
+      }
+    }
+  });
+
+  function updateHeader() {
+    const current = navStack[navStack.length - 1];
+    const backBtn = document.getElementById('topBackBtn');
+    const title = document.getElementById('headerTitle');
+    backBtn.style.visibility = current === 'screen-home' ? 'hidden' : 'visible';
+
+    const titles = {
+      'screen-home': 'Variss Pro App',
+      'screen-skincare-day': 'Skin Care Today',
+      'screen-routine': 'Today Routine',
+      'screen-study': 'Study Plan',
+      'screen-video': 'Live Video Check',
+      'screen-backup': 'Backup & Restore'
+    };
+    title.innerText = titles[current] || 'Variss Pro App';
+  }
+
+  // Item Activation (Toner / Retinol)
+  function activateItem(item) {
+    localStorage.setItem('variss_item_' + item, 'true');
+    alert(item === 'toner' ? "✅ Minimalist PHA 3% Toner आपके रूटीन में जुड़ गया है!" : "✅ Minimalist 0.3% Retinol Serum आपके रूटीन में जुड़ गया है!");
+    renderAll();
+  }
+
+  // Build Dynamic Routine based on Real Day & 90-Day Phase
+  function getRoutineSteps(timeOfDay) {
+    const dayNum = getSkinDayNumber();
+    const todayIdx = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+    const tonerAdded = localStorage.getItem('variss_item_toner') === 'true';
+    const retinolAdded = localStorage.getItem('variss_item_retinol') === 'true';
+
+    if (timeOfDay === 'morning') {
+      // Salicylic Acid days: Phase 1-14 (Mon, Wed, Fri); Day 15+ (Mon, Wed, Fri, Sun)
+      let salDays = dayNum <= 14 ? [1, 3, 5] : [0, 1, 3, 5];
+      let isSal = salDays.includes(todayIdx);
+      let steps = [
+        {
+          id: 'm_wash',
+          title: isSal ? '1. Minimalist 2% Salicylic Acid Cleanser से चेहरा धोएं' : '1. Simple Refreshing Facial Wash से चेहरा धोएं',
+          note: 'हमेशा पीने के मीठे पानी (RO या मटके के पानी) से 30 सेकंड हल्की मसाज करके धोएं और साफ तौलिए से थपथपा कर सुखाएं।',
+          gap: '⏳ 1 मिनट बाद (हल्की नम त्वचा पर)'
+        }
+      ];
+
+      // Toner on Tue(2), Thu(4), Sat(6) from Day 31 if activated
+      if (dayNum >= 31 && tonerAdded && [2, 4, 6].includes(todayIdx)) {
+        steps.push({
+          id: 'm_toner',
+          title: '2. Minimalist PHA 3% Toner लगाएं',
+          note: 'हथेली पर 3–4 बूंद लेकर पूरे चेहरे पर थपथपा कर लगाएं।',
+          gap: '⏳ 2 मिनट बाद'
+        });
+      }
+
+      steps.push({
+        id: 'm_b5',
+        title: (steps.length + 1) + '. Minimalist Vitamin B5 10% Gel लगाएं',
+        note: 'केवल चावल के एक दाने जितना जेल पूरे चेहरे पर हल्के हाथ से फैलाएं।',
+        gap: '⏳ 3 से 5 मिनट बाद (जेल पूरी तरह सूखने पर)'
+      });
+
+      steps.push({
+        id: 'm_sun',
+        title: (steps.length + 1) + ". Re'equil Ultra Matte Sunscreen SPF 50 लगाएं",
+        note: '2 उंगलियों के बराबर सनस्क्रीन पूरे चेहरे, कनपटी, कान और आँख-नाक के कोने तक अच्छी तरह लगाएं।',
+        gap: null
+      });
+
+      return [{ banner: '☀️ सुबह का रूटीन (Morning — ~08:00 AM)', cls: 'banner-sun', items: steps }];
+    }
+
+    // EVENING & NIGHT
+    let eveItems = [
+      {
+        id: 'e_micellar',
+        title: '1. Garnier Micellar Water से चेहरा साफ़ करें',
+        note: 'रुई (Cotton Pad) पर लेकर दिनभर की धूल, तेल और सनस्क्रीन को हल्के हाथ से पोंछें।',
+        gap: '⏳ तुरंत बाद (0 मिनट)'
+      },
+      {
+        id: 'e_wash',
+        title: '2. Simple Refreshing Facial Wash से चेहरा धोएं',
+        note: 'मीठे पानी से धोएं। (नहाते समय शरीर पर हफ्ते में 3–4 दिन Chemist at Play Lactic Acid बॉडी वॉश लगाएं)।',
+        gap: todayIdx === 3 ? '⏳ 1 मिनट बाद (चेहरा सुखाकर स्पेशल पैक लगाएं)' : '⏳ 1 मिनट बाद'
+      }
+    ];
+
+    // Wednesday Alternating Face Pack
+    if (todayIdx === 3) {
+      const weekNum = Math.ceil(dayNum / 7);
+      const isOddWed = (weekNum % 2 === 1);
+      eveItems.push({
+        id: 'e_wed_pack',
+        title: isOddWed
+          ? '3. बुधवार स्पेशल पैक (1st/3rd Wed): मुल्तानी मिट्टी + कच्चे आलू का रस'
+          : '3. बुधवार स्पेशल पैक (2nd/4th Wed): 1 चम्मच कॉफ़ी + 1.5 चम्मच ताज़ा दही',
+        note: isOddWed
+          ? 'पूरे चेहरे और कनपटी पर 10 मिनट लगाएं (साथ में आलू-खीरे के रस में भीगी रुई आँखों पर रखें), फिर सादे पानी से धो लें।'
+          : 'पूरे चेहरे पर बिना रगड़े 10 मिनट लगाएं, फिर सादे पानी से धो लें।',
+        gap: '⏳ तुरंत बाद'
+      });
+    }
+
+    eveItems.push({
+      id: 'e_b5',
+      title: (eveItems.length + 1) + '. हल्का Minimalist Vitamin B5 Gel लगाएं',
+      note: 'शाम की नमी बनाए रखने के लिए बहुत हल्की परत लगाएं।',
+      gap: null
+    });
+
+    // NIGHT ITEMS (~09:45 PM)
+    let nightItems = [
+      {
+        id: 'n_wash',
+        title: '1. सादे मीठे पानी से चेहरा धोकर सुखाएं',
+        note: 'रात को फेस वॉश की ज़रूरत नहीं है, केवल सादे पानी से धोकर तौलिए से थपथपा कर सुखाएं।',
+        gap: '⏳ 1 मिनट बाद'
+      },
+      {
+        id: 'n_beard',
+        title: '2. Man Matters BeardGro Serum लगाएं',
+        note: 'केवल दाढ़ी वाले निचले हिस्से पर 4–5 बूंद लगाकर उंगलियों से हल्की मसाज करें।',
+        gap: '⏳ 2 से 3 मिनट बाद'
+      }
+    ];
+
+    // Serum schedule by Phase
+    let aaDays = [], niaDays = [], drops = "2–2 बूंदें";
+    if (dayNum <= 14) {
+      aaDays = [1, 4, 6]; // Mon, Thu, Sat
+      niaDays = [1, 4, 6];
+      drops = "2–2 बूंदें (शुरुआती चरण)";
+    } else if (dayNum <= 30) {
+      aaDays = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
+      niaDays = [1, 2, 4, 5];
+      drops = "3–3 बूंदें";
+    } else if (dayNum <= 60) {
+      aaDays = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
+      niaDays = [0, 1, 2, 4, 5]; // + Sun
+      drops = "3–3 बूंदें";
+    } else {
+      aaDays = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
+      niaDays = [0, 1, 2, 4, 5];
+      drops = "3–3 बूंदें";
+    }
+
+    if (aaDays.includes(todayIdx)) {
+      nightItems.push({
+        id: 'n_aa',
+        title: (nightItems.length + 1) + '. Minimalist 2% Alpha Arbutin Serum लगाएं',
+        note: `पूरे चेहरे और आँख-कान के बीच वाले हिस्से पर ${drops} लगाएं (आँखों के घेरे से दूर रखें)।`,
+        gap: '⏳ 2 से 3 मिनट बाद'
+      });
+    }
+
+    if (niaDays.includes(todayIdx)) {
+      nightItems.push({
+        id: 'n_nia',
+        title: (nightItems.length + 1) + '. Minimalist 5% Niacinamide Serum लगाएं',
+        note: `पूरे चेहरे पर ${drops} लगाकर हल्के हाथ से फैलाएं।`,
+        gap: '⏳ 2 से 3 मिनट बाद'
+      });
+    }
+
+    // Retinol on Wed(3) & Sat(6) from Day 61 if activated
+    if (dayNum >= 61 && retinolAdded && [3, 6].includes(todayIdx)) {
+      nightItems.push({
+        id: 'n_retinol',
+        title: (nightItems.length + 1) + '. Minimalist 0.3% Retinol Serum लगाएं',
+        note: 'आराम की रात में केवल 2 बूंद पूरे चेहरे पर लगाएं (आँखों और होंठों के कोनों से बचाकर)।',
+        gap: '⏳ 3 मिनट बाद'
+      });
+    }
+
+    nightItems.push({
+      id: 'n_b5',
+      title: (nightItems.length + 1) + '. Minimalist Vitamin B5 10% Gel लगाएं',
+      note: 'पूरे चेहरे पर नमी लॉक करने के लिए अच्छी तरह लगाएं।',
+      gap: '⏳ 2 मिनट बाद'
+    });
+
+    // Under-eye cream: Day 1-14 alternate days (Sun 0, Mon 1, Wed 3, Fri 5), Day 15+ Daily
+    let applyEye = dayNum >= 15 ? true : [0, 1, 3, 5].includes(todayIdx);
+    if (applyEye) {
+      nightItems.push({
+        id: 'n_eye',
+        title: (nightItems.length + 1) + '. Minimalist Vitamin K + Retinal Eye Cream लगाएं',
+        note: 'दोनों आँखों के लिए चावल के 1 दाने जितनी क्रीम अनामिका उंगली से आँखों के नीचे और आँख-नाक के बीच के कोने पर थपथपा कर लगाएं।',
+        gap: '⏳ तुरंत बाद'
+      });
+    }
+
+    nightItems.push({
+      id: 'n_brow',
+      title: (nightItems.length + 1) + '. आईब्रोज़ (Eyebrows) पर कैस्टर ऑयल / ब्रो सीरम लगाएं',
+      note: 'साफ़ ईयरबड से 1 बूंद लेकर दोनों भौंहों और उनके बाहरी सिरों पर लगाकर 30 सेकंड हल्की मसाज करें।',
+      gap: null
+    });
+
+    return [
+      { banner: '🌇 शाम का रूटीन (Evening — ~06:00 PM)', cls: 'banner-eve', items: eveItems },
+      { banner: '🌙 रात का रूटीन (Night — ~09:45 PM)', cls: 'banner-night', items: nightItems }
+    ];
+  }
+
+  // Daily Checkboxes & Streak
+  function getTodayChecks() {
+    const key = 'variss_checks_' + getLocalDateStr();
+    return JSON.parse(localStorage.getItem(key) || '{}');
+  }
+
+  function toggleStepCheck(stepId, timeOfDay) {
+    const key = 'variss_checks_' + getLocalDateStr();
+    const checks = getTodayChecks();
+    checks[stepId] = !checks[stepId];
+    localStorage.setItem(key, JSON.stringify(checks));
+    updateStreak();
+    openRoutine(timeOfDay, false);
+    updateStats();
+  }
+
+  function updateStreak() {
+    const checks = getTodayChecks();
+    const anyDone = Object.values(checks).some(v => v === true);
+    const todayStr = getLocalDateStr();
+    let streakData = JSON.parse(localStorage.getItem('variss_streak_data') || '{"count":0,"lastDate":""}');
+    if (anyDone && streakData.lastDate !== todayStr) {
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const yestStr = getLocalDateStr(yest);
+      streakData.count = (streakData.lastDate === yestStr) ? streakData.count + 1 : 1;
+      streakData.lastDate = todayStr;
+      localStorage.setItem('variss_streak_data', JSON.stringify(streakData));
+    }
+  }
+
+  function updateStats() {
+    const streakData = JSON.parse(localStorage.getItem('variss_streak_data') || '{"count":0}');
+    document.getElementById('streakDisplay').innerText = `🔥 ${streakData.count} Days`;
+
+    const allSections = [...getRoutineSteps('morning'), ...getRoutineSteps('evening')];
+    let total = 0, done = 0;
+    const checks = getTodayChecks();
+    allSections.forEach(sec => sec.items.forEach(it => {
+      total++;
+      if (checks[it.id]) done++;
+    }));
+    document.getElementById('todayTaskDisplay').innerText = `${done} / ${total}`;
+  }
+
+  function openRoutine(timeOfDay, pushHist = true) {
+    const sections = getRoutineSteps(timeOfDay);
+    const checks = getTodayChecks();
+    let html = '';
+
+    sections.forEach(sec => {
+      html += `<div class="section-banner ${sec.cls}">${sec.banner}</div>`;
+      sec.items.forEach(item => {
+        const isDone = !!checks[item.id];
+        html += `
+          <div class="step-card ${isDone ? 'done' : ''}" onclick="toggleStepCheck('${item.id}', '${timeOfDay}')">
+            <div class="checkbox">${isDone ? '✓' : ''}</div>
+            <div>
+              <div class="step-text">${item.title}</div>
+              <div class="step-note">${item.note}</div>
+            </div>
+          </div>
+        `;
+        if (item.gap) {
+          html += `<div class="gap-badge">${item.gap}</div>`;
+        }
+      });
+    });
+
+    document.getElementById('routineContainer').innerHTML = html;
+    if (pushHist) navigateTo('screen-routine');
+  }
+
+  // Study Plan Functions
+  function renderStudy() {
+    const todayName = DAYS[new Date().getDay()];
+    document.getElementById('studyTodayBadge').innerText = `📅 ${todayName}`;
+    document.getElementById('studyDayCounter').innerText = `Study Day ${getStudyDayNumber()}`;
+
+    const savedStudy = JSON.parse(localStorage.getItem('variss_study_notes') || '{}');
+    let html = '';
+    DAYS.forEach(day => {
+      const isToday = day === todayName;
+      const text = savedStudy[day] || 'अभी इस दिन का स्टडी प्लान खाली है—नीचे Edit बटन दबाकर अपना प्लान जोड़ें।';
+      html += `
+        <div class="study-day-card ${isToday ? 'today-study' : ''}">
+          <div class="study-head">
+            <h3>${isToday ? '⭐ ' + day + ' (Today)' : '📘 ' + day}</h3>
+            <button class="btn-sm" onclick="editStudyDay('${day}')">✏️ Edit</button>
+          </div>
+          <div class="study-content" id="study-view-${day}">${text}</div>
+          <div id="study-edit-${day}" style="display:none;">
+            <textarea id="study-input-${day}">${savedStudy[day] || ''}</textarea>
+            <button class="btn-success" style="margin-top:8px; padding:10px;" onclick="saveStudyDay('${day}')">💾 Save ${day} Plan</button>
+          </div>
+        </div>
+      `;
+    });
+    document.getElementById('studyListContainer').innerHTML = html;
+  }
+
+  function editStudyDay(day) {
+    document.getElementById(`study-view-${day}`).style.display = 'none';
+    document.getElementById(`study-edit-${day}`).style.display = 'block';
+  }
+
+  function saveStudyDay(day) {
+    const val = document.getElementById(`study-input-${day}`).value.trim();
+    const savedStudy = JSON.parse(localStorage.getItem('variss_study_notes') || '{}');
+    savedStudy[day] = val;
+    localStorage.setItem('variss_study_notes', JSON.stringify(savedStudy));
+    renderStudy();
+  }
+
+  // 10-Day Live Camera Video Check System
+  function getCheckpointDay() {
+    const d = getSkinDayNumber();
+    if (d === 1) return 1;
+    return Math.floor(d / 10) * 10;
+  }
+
+  function openVideoCheck() {
+    const cpDay = getCheckpointDay();
+    document.getElementById('camHeaderTitle').innerText = `🎥 Day ${cpDay} Live Video Check`;
+    document.getElementById('comparisonSection').style.display = 'none';
+    renderComparisons();
+    navigateTo('screen-video');
+  }
+
+  async function startCamera() {
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      const vid = document.getElementById('liveVideo');
+      vid.srcObject = mediaStream;
+      document.getElementById('startCamBtn').style.display = 'none';
+      document.getElementById('recordBtn').style.display = 'block';
+    } catch (e) {
+      alert("कृपया ऐप को Live Camera की अनुमति (Allow Camera Permission) दें ताकि बिना एडिटिंग का असली वीडियो रिकॉर्ड हो सके।");
+    }
+  }
+
+  function stopCamera() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+    }
+    const sBtn = document.getElementById('startCamBtn');
+    const rBtn = document.getElementById('recordBtn');
+    if (sBtn) sBtn.style.display = 'block';
+    if (rBtn) rBtn.style.display = 'none';
+  }
+
+  function record5SecVideo() {
+    const vid = document.getElementById('liveVideo');
+    const timerEl = document.getElementById('recTimer');
+    const rBtn = document.getElementById('recordBtn');
+    rBtn.disabled = true;
+    timerEl.style.display = 'block';
+    let sec = 5;
+    timerEl.innerText = `🔴 Recording Live: ${sec}s`;
+
+    const interval = setInterval(() => {
+      sec--;
+      if (sec > 0) {
+        timerEl.innerText = `🔴 Recording Live: ${sec}s`;
+      } else {
+        clearInterval(interval);
+        timerEl.style.display = 'none';
+        rBtn.disabled = false;
+
+        // Capture real live frame snapshot from camera stream
+        const canvas = document.createElement('canvas');
+        canvas.width = 360;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+        const snapData = canvas.toDataURL('image/jpeg', 0.75);
+
+        const cpDay = getCheckpointDay();
+        const logs = JSON.parse(localStorage.getItem('variss_video_checks') || '{}');
+        logs[cpDay] = { date: getLocalDateStr(), img: snapData, checked: true };
+        localStorage.setItem('variss_video_checks', JSON.stringify(logs));
+
+        stopCamera();
+        alert(`✅ Day ${cpDay} Live Video Check पूरा हुआ और Checked मार्क लग गया!`);
+        renderAll();
+        renderComparisons();
+      }
+    }, 1000);
+  }
+
+  function renderComparisons() {
+    const logs = JSON.parse(localStorage.getItem('variss_video_checks') || '{}');
+    const keys = Object.keys(logs).map(Number).sort((a, b) => a - b);
+    if (keys.length === 0) return;
+
+    document.getElementById('comparisonSection').style.display = 'block';
+    const latest = keys[keys.length - 1];
+    const first = keys[0];
+    const prev = keys.length >= 2 ? keys[keys.length - 2] : first;
+
+    let html = `<div style="font-size:15px; font-weight:800; color:#065f46; margin-bottom:8px;">
+      ✅ कुल रिकॉर्ड किए गए लाइव चेकपॉइंट्स: ${keys.map(k => 'Day ' + k).join(', ')}
+    </div>`;
+
+    if (keys.length >= 2) {
+      html += `
+        <div style="font-weight:900; color:#1e1b4b; margin-top:10px;">1️⃣ पिछले 10 दिनों की तुलना (Day ${prev} vs Day ${latest}):</div>
+        <div class="compare-grid">
+          <div class="compare-item"><img src="${logs[prev].img}"><p>Day ${prev} (${logs[prev].date})</p></div>
+          <div class="compare-item"><img src="${logs[latest].img}"><p>Day ${latest} (${logs[latest].date})</p></div>
+        </div>
+        <div style="font-weight:900; color:#1e1b4b; margin-top:12px;">2️⃣ शुरुआत से अब तक की कुल तुलना (Day ${first} vs Day ${latest}):</div>
+        <div class="compare-grid">
+          <div class="compare-item"><img src="${logs[first].img}"><p>Day ${first} (Baseline)</p></div>
+          <div class="compare-item"><img src="${logs[latest].img}"><p>Day ${latest} (Latest)</p></div>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="compare-grid">
+          <div class="compare-item"><img src="${logs[latest].img}"><p>Day ${latest} Base Scan (${logs[latest].date})</p></div>
+        </div>
+        <p style="font-size:14px; font-weight:700; color:#374151;">अगले 10वें दिन लाइव वीडियो रिकॉर्ड करते ही यहाँ अगल-बगल (Side-by-Side) तुलना दिखने लगेगी।</p>
+      `;
+    }
+    document.getElementById('comparisonResults').innerHTML = html;
+  }
+
+  // Export & Restore Backup
+  function exportBackup() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith('variss_')) data[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Variss_App_Backup_${getLocalDateStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        Object.keys(data).forEach(k => {
+          if (k.startsWith('variss_')) localStorage.setItem(k, data[k]);
+        });
+        alert("✅ आपका सारा बैकअप डेटा सफलतापूर्वक वापस लोड हो गया है!");
+        renderAll();
+      } catch (err) {
+        alert("❌ गलत बैकअप फ़ाइल चुनी गई है।");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Main Render Function
+  function renderAll() {
+    const dayNum = getSkinDayNumber();
+    const todayName = DAYS[new Date().getDay()];
+    const pct = Math.round((dayNum / 90) * 100);
+
+    document.getElementById('homeDayBadge').innerText = `📅 ${todayName}`;
+    document.getElementById('homeDayCount').innerText = `Day ${dayNum} / 90`;
+    document.getElementById('homeProgressBar').style.width = `${pct}%`;
+
+    let phaseLabel = "Phase 1 (Day 1–14): सुरक्षित शुरुआत";
+    if (dayNum >= 15 && dayNum <= 30) phaseLabel = "Phase 1B (Day 15–30): पहली सीरम बढ़ोतरी";
+    else if (dayNum >= 31 && dayNum <= 60) phaseLabel = "Phase 2 (Day 31–60): तेज़ निखार और ग्लास ग्लो";
+    else if (dayNum >= 61) phaseLabel = "Phase 3 (Day 61–90): फाइनल बेदाग फिनिश";
+
+    document.getElementById('homePhaseText').innerText = `⭐ ${todayName} Active • ${phaseLabel}`;
+    document.getElementById('bigFractionTop').innerText = `${dayNum} / 90`;
+    document.getElementById('specialDayName').innerText = `⭐ ${todayName} — Day ${dayNum}`;
+    document.getElementById('specialPhasePill').innerText = phaseLabel;
+
+    // 10-Day Advance Permanent Alerts
+    const tonerAdded = localStorage.getItem('variss_item_toner') === 'true';
+    const retinolAdded = localStorage.getItem('variss_item_retinol') === 'true';
+    document.getElementById('tonerAlertBox').style.display = (dayNum >= 21 && !tonerAdded) ? 'block' : 'none';
+    document.getElementById('retinolAlertBox').style.display = (dayNum >= 51 && !retinolAdded) ? 'block' : 'none';
+    document.getElementById('day80AlertBox').style.display = (dayNum >= 80) ? 'block' : 'none';
+
+    // Video Check Status
+    const cpDay = getCheckpointDay();
+    const logs = JSON.parse(localStorage.getItem('variss_video_checks') || '{}');
+    const isChecked = logs[cpDay] && logs[cpDay].checked;
+    const vcCard = document.getElementById('videoCheckCard');
+    if (isChecked) {
+      vcCard.classList.add('checked');
+      document.getElementById('vcTitle').innerText = `✅ Day ${cpDay} Improvement Checked`;
+      document.getElementById('vcSub').innerText = `लाइव वीडियो सेव है—तुलना देखने के लिए टैप करें`;
+      document.getElementById('vcActionBtn').innerText = `View Result`;
+    } else {
+      vcCard.classList.remove('checked');
+      document.getElementById('vcTitle').innerText = `🎥 Day ${cpDay} Improvement Check Pls`;
+      document.getElementById('vcSub').innerText = `लाइव कैमरा वीडियो रिकॉर्ड करने पर ही ✅ टिक लगेगा`;
+      document.getElementById('vcActionBtn').innerText = `Record Live`;
+    }
+
+    updateStats();
+    renderStudy();
+  }
+
+  // Initialize App
+  history.replaceState({ screen: 'screen-home' }, "", "#screen-home");
+  renderAll();
+</script>
+</body>
+</html>
